@@ -10,38 +10,45 @@ Requires Diego architecture with [SSH enabled](https://docs.cloudfoundry.org/run
 
 Currently supports (most) service brokers for the following:
 
-* MongoDB (requires [`mongo` shell](https://docs.mongodb.com/getting-started/shell/installation/))
-* MySQL (requires [`mysql` CLI](https://dev.mysql.com/doc/refman/8.0/en/installing.html))
-* PostgreSQL (requires [`psql` CLI](https://postgresapp.com/documentation/cli-tools.html))
-* Redis (requires [`redis-cli`](https://redis.io/topics/quickstart))
+- MongoDB (requires [`mongo` shell](https://docs.mongodb.com/getting-started/shell/installation/))
+- MySQL (requires [`mysql` CLI](https://dev.mysql.com/doc/refman/8.0/en/installing.html))
+- PostgreSQL (requires [`psql` CLI](https://postgresapp.com/documentation/cli-tools.html))
+- Redis (requires [`redis-cli`](https://redis.io/topics/quickstart))
+- Oracle (requires [`sqlcl`](https://www.oracle.com/database/sqldeveloper/technologies/sqlcl/))
+  - For MacOS, install via HomeBrew:
+
+    ```shell
+    brew install --cask sqlcl
+    ```
 
 ## Local installation
 
 1. Install the [Cloud Foundry CLI](https://docs.cloudfoundry.org/cf-cli/install-go-cli.html) v8.0.0 or later. See [CF CLI and CAPI compatibility](#cf-cli-and-capi-compatibility) for why v8 is required.
 
-    > **Warning**
-    > On macOS, install the CLI from the official tap, **not** the
-    > `cloudfoundry-cli` Homebrew formula:
-    >
-    > ```sh
-    > brew install cloudfoundry/tap/cf-cli@8
-    > ```
-    >
-    > The `cloudfoundry-cli` formula stamps a build date containing colons into
-    > the CLI's version string, which is not valid semver. Any plugin command
-    > then fails with `Invalid character(s) found in build meta data`. This is
-    > [cloudfoundry/cli#3480](https://github.com/cloudfoundry/cli/issues/3480)
-    > and affects all plugins, not just this one. Check with `cf --version`: if
-    > the build metadata after the `+` contains a `:`, switch to the tap.
+   > **Warning**
+   > On macOS, install the CLI from the official tap, **not** the
+   > `cloudfoundry-cli` Homebrew formula:
+   >
+   > ```sh
+   > brew install cloudfoundry/tap/cf-cli@8
+   > ```
+   >
+   > The `cloudfoundry-cli` formula stamps a build date containing colons into
+   > the CLI's version string, which is not valid semver. Any plugin command
+   > then fails with `Invalid character(s) found in build meta data`. This is
+   > [cloudfoundry/cli#3480](https://github.com/cloudfoundry/cli/issues/3480)
+   > and affects all plugins, not just this one. Check with `cf --version`: if
+   > the build metadata after the `+` contains a `:`, switch to the tap.
+
 2. Install this plugin, using the appropriate binary URL from [the Releases page](https://github.com/18F/cf-service-connect/releases).
 
-    ```sh
-    cf install-plugin <binary_url>
-    # will be of the format
-    # https://github.com/cloud-gov/cf-service-connect/releases/download/<version>/cf-service-connect_<os>-<arch>
-    # For non-M1 Macs, use `cf-service-connect_darwin_amd64`
-    # For M1 Macs, use `cf-service-connect_darwin_arm64`
-    ```
+   ```sh
+   cf install-plugin <binary_url>
+   # will be of the format
+   # https://github.com/cloud-gov/cf-service-connect/releases/download/<version>/cf-service-connect_<os>-<arch>
+   # For non-M1 Macs, use `cf-service-connect_darwin_amd64`
+   # For M1 Macs, use `cf-service-connect_darwin_arm64`
+   ```
 
 3. Install the CLI corresponding to your service type (see above).
 
@@ -69,7 +76,7 @@ gated in code.
 **The plugin creates its own SSH tunnel.** Earlier versions shelled out to
 `cf ssh`. They cannot work on a v2-disabled foundation, because a plugin cannot
 reach the CLI's v3 code paths: `CliCommandWithoutTerminalOutput` and helpers such
-as `GetService` are dispatched through the CLI's *legacy* command registry, which
+as `GetService` are dispatched through the CLI's _legacy_ command registry, which
 is hard-wired to `/v2/*` endpoints even in CF CLI v8. The tunnel is now
 established in-process using the SSH proxy details from the CF API root document
 (the v3-era replacement for `/v2/info`).
@@ -79,14 +86,13 @@ advertises one, per [RFC-0029: CF SSH over WebSockets](https://github.com/cloudf
 and falls back to the classic `app_ssh` TCP endpoint (port 2222) otherwise. This
 means the plugin keeps working on foundations that have closed port 2222.
 
-
 ## Usage
 
 > **Note**
 > If you are using this tool to connect to a service on cloud.gov, your space must be configured with the `trusted_local_networks_egress` security group. Do this by running `cf bind-security-group trusted_local_networks_egress ORG --space SPACE` with your organization and space. Skipping this step will result in a `connection refused` error. For more, see [cloud.gov: Controlling egress traffic](https://cloud.gov/docs/management/space-egress/).
 
-* `app_name` is the name of the app in your space you want to tunnel through.
-* `service_instance_name` is the service instance you wish to connect to.
+- `app_name` is the name of the app in your space you want to tunnel through.
+- `service_instance_name` is the service instance you wish to connect to.
 
 ```shell
 $ cf target --organization <org> --space <space>
@@ -148,4 +154,3 @@ If you're using a non-default client (such as a GUI), run with the `-no-client` 
 ## Contributing
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md)
-
