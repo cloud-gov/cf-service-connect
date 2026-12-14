@@ -17,7 +17,7 @@ func TestOracleMatch(t *testing.T) {
 	tests := []oracleMatchTest{
 		{
 			"oracle",
-			"shared",
+			"rds",
 			true,
 		},
 		{
