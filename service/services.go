@@ -12,6 +12,7 @@ var services = []Service{
 	MySQL,
 	PSQL,
 	Redis,
+	Oracle,
 }
 
 func GetService(si models.ServiceInstance) (Service, bool) {
